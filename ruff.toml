@@ -1,0 +1,8 @@
+# linting config for a small Flask app
+line-length = 100
+target-version = "py312"
+
+[lint]
+select = ["E", "F", "W", "I"]
+# long SQL strings and some template lines push over 100
+ignore = ["E501"]
