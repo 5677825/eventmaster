@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block title %}Not allowed{% endblock %}
+{% block content %}
+<div class="text-center py-5">
+  <h1 class="display-6">403 - Not allowed</h1>
+  <p class="text-muted">Your role does not have access to that page.</p>
+  <a class="btn em-btn" href="{{ url_for('events.dashboard') }}">Back to dashboard</a>
+</div>
+{% endblock %}
