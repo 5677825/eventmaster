@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block title %}New conference - EventMaster{% endblock %}
+{% block content %}
+<h1 class="h4 mb-3">New conference</h1>
+<form method="post" class="card shadow-sm">
+  <div class="card-body">
+    <div class="mb-3">
+      <label class="form-label">Event name *</label>
+      <input name="name" class="form-control" value="{{ form.get('name', '') }}" required>
+    </div>
+    <div class="row">
+      <div class="col-md-6 mb-3">
+        <label class="form-label">Start date/time</label>
+        <input name="start_dt" type="datetime-local" class="form-control">
+      </div>
+      <div class="col-md-6 mb-3">
+        <label class="form-label">End date/time</label>
+        <input name="end_dt" type="datetime-local" class="form-control">
+      </div>
+    </div>
+    <div class="mb-3">
+      <label class="form-label">Venue address</label>
+      <input name="venue_address" class="form-control" value="{{ form.get('venue_address', '') }}">
+    </div>
+    <div class="row">
+      <div class="col-md-8 mb-3">
+        <label class="form-label">Room configuration</label>
+        <input name="room_config" class="form-control" placeholder="e.g. Hall A, Hall B" value="{{ form.get('room_config', '') }}">
+      </div>
+      <div class="col-md-4 mb-3">
+        <label class="form-label">Capacity *</label>
+        <input name="capacity" type="number" min="1" class="form-control" value="{{ form.get('capacity', '') }}" required>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-8 mb-3">
+        <label class="form-label">Logo URL</label>
+        <input name="logo_url" class="form-control" placeholder="https://..." value="{{ form.get('logo_url', '') }}">
+      </div>
+      <div class="col-md-4 mb-3">
+        <label class="form-label">Colour theme</label>
+        <input name="colour_theme" type="color" class="form-control form-control-color" value="{{ form.get('colour_theme', '#004225') }}">
+      </div>
+    </div>
+    <button class="btn em-btn" type="submit">Create</button>
+    <a class="btn btn-outline-secondary" href="{{ url_for('events.list_events') }}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

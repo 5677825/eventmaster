@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard - EventMaster{% endblock %}
+{% block content %}
+<h1 class="h4 mb-3">Dashboard</h1>
+<div class="row g-3 mb-4">
+  <div class="col-md-3"><div class="card text-center shadow-sm"><div class="card-body">
+    <div class="text-muted small">Upcoming events</div><div class="h3 em-green">{{ upcoming }}</div></div></div></div>
+  <div class="col-md-3"><div class="card text-center shadow-sm"><div class="card-body">
+    <div class="text-muted small">Registered attendees</div><div class="h3 em-green">{{ attendees }}</div></div></div></div>
+  <div class="col-md-3"><div class="card text-center shadow-sm"><div class="card-body">
+    <div class="text-muted small">Pending tasks</div><div class="h3 em-green">{{ pending }}</div></div></div></div>
+  <div class="col-md-3"><div class="card text-center shadow-sm"><div class="card-body">
+    <div class="text-muted small">Revenue to date</div><div class="h3 em-green">GBP {{ '%.2f' % revenue }}</div></div></div></div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-lg-8">
+    <div class="card shadow-sm h-100"><div class="card-body">
+      <h2 class="h6">Registration trends</h2>
+      <canvas id="dashTrend" height="120"></canvas>
+    </div></div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card shadow-sm h-100"><div class="card-body">
+      <h2 class="h6">Quick actions</h2>
+      <div class="d-grid gap-2">
+        {% if session.get('role') in ['organiser', 'administrator'] %}
+        <a class="btn em-btn" href="{{ url_for('events.new_event') }}">+ Create conference</a>
+        {% endif %}
+        {% if session.get('role') == 'administrator' %}
+        <a class="btn btn-outline-success" href="{{ url_for('auth.users') }}">Manage users</a>
+        {% endif %}
+        <a class="btn btn-outline-success" href="{{ url_for('reports.reports') }}">View reports</a>
+      </div>
+    </div></div>
+  </div>
+</div>
+
+<div class="d-flex justify-content-between align-items-center mb-2">
+  <h2 class="h5 mb-0">Events</h2>
+  {% if session.get('role') in ['organiser', 'administrator'] %}
+  <a class="btn btn-sm em-btn" href="{{ url_for('events.new_event') }}">+ Create conference</a>
+  {% endif %}
+</div>
+<table class="table table-hover bg-white shadow-sm">
+  <thead><tr><th>Name</th><th>Status</th><th>Starts</th><th>Capacity</th></tr></thead>
+  <tbody>
+    {% for e in events %}
+    <tr>
+      <td><a href="{{ url_for('events.event_detail', event_id=e['id']) }}">{{ e['name'] }}</a></td>
+      <td><span class="badge text-bg-secondary">{{ e['status'] }}</span></td>
+      <td>{{ e['start_dt'] or '-' }}</td>
+      <td>{{ e['capacity'] }}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="4" class="text-muted">No events yet.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+  // registration trends chart
+  fetch("{{ url_for('reports.registrations_by_day') }}")
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
+      new Chart(document.getElementById("dashTrend"), {
+        type: "line",
+        data: { labels: d.labels, datasets: [{ label: "Registrations", data: d.values, borderColor: "#004225", tension: 0.3 }] },
+        options: { responsive: true, plugins: { legend: { display: false } } }
+      });
+    });
+</script>
+{% endblock %}

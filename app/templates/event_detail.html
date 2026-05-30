@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+{% block title %}{{ event['name'] }} - EventMaster{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-start mb-2">
+  <div>
+    <h1 class="h4 mb-1">{{ event['name'] }}</h1>
+    <p class="text-muted mb-0">{{ event['venue_address'] or 'Venue TBC' }} - {{ event['start_dt'] or 'date TBC' }}</p>
+  </div>
+  <div>
+    <span class="badge text-bg-secondary">{{ event['status'] }}</span>
+    {% if session.get('role') in ['organiser', 'administrator'] and event['status'] != 'published' %}
+    <form method="post" action="{{ url_for('events.publish_event', event_id=event['id']) }}" class="d-inline">
+      <button class="btn btn-sm em-btn">Publish</button>
+    </form>
+    {% endif %}
+    <a class="btn btn-sm btn-outline-success" href="{{ url_for('registrations.register', event_id=event['id']) }}">Register attendee</a>
+  </div>
+</div>
+
+<h2 class="h5 mt-4">Ticket tiers</h2>
+<table class="table bg-white shadow-sm">
+  <thead><tr><th>Tier</th><th>Strategy</th><th>Price</th><th>Remaining</th><th>On sale</th></tr></thead>
+  <tbody>
+    {% for tk in tickets %}
+    <tr>
+      <td>{{ tk.row['name'] }}</td>
+      <td><code>{{ tk.row['pricing_strategy'] }}</code></td>
+      <td>GBP {{ '%.2f' % tk.price }}</td>
+      <td>{{ tk.remaining }} / {{ tk.row['quantity_cap'] }}</td>
+      <td>{% if tk.on_sale %}<span class="badge text-bg-success">Yes</span>{% else %}<span class="badge text-bg-secondary">No</span>{% endif %}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="5" class="text-muted">No ticket tiers yet.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% if session.get('role') in ['organiser', 'administrator'] %}
+<form method="post" action="{{ url_for('events.add_ticket', event_id=event['id']) }}" class="row g-2 mb-4">
+  <div class="col-md-3"><input name="name" class="form-control form-control-sm" placeholder="Tier name" required></div>
+  <div class="col-md-2">
+    <select name="pricing_strategy" class="form-select form-select-sm">
+      <option value="early_bird">early_bird</option>
+      <option value="standard" selected>standard</option>
+      <option value="vip">vip</option>
+    </select>
+  </div>
+  <div class="col-md-2"><input name="price" type="number" step="0.01" class="form-control form-control-sm" placeholder="Price"></div>
+  <div class="col-md-1"><input name="quantity_cap" type="number" class="form-control form-control-sm" placeholder="Cap"></div>
+  <div class="col-md-2"><input name="sales_start" type="datetime-local" class="form-control form-control-sm"></div>
+  <div class="col-md-2"><input name="sales_end" type="datetime-local" class="form-control form-control-sm"></div>
+  <div class="col-12"><button class="btn btn-sm em-btn">Add ticket tier</button></div>
+</form>
+{% endif %}
+
+<h2 class="h5 mt-4">Agenda</h2>
+<table class="table bg-white shadow-sm">
+  <thead><tr><th>Session</th><th>Track</th><th>Room</th><th>Start</th><th>Mins</th></tr></thead>
+  <tbody>
+    {% for s in sessions %}
+    <tr><td>{{ s['title'] }}</td><td>{{ s['track'] or '-' }}</td><td>{{ s['room'] or '-' }}</td><td>{{ s['start_dt'] or '-' }}</td><td>{{ s['duration_min'] }}</td></tr>
+    {% else %}
+    <tr><td colspan="5" class="text-muted">No sessions yet.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% if session.get('role') in ['organiser', 'administrator'] %}
+<form method="post" action="{{ url_for('events.add_session', event_id=event['id']) }}" class="row g-2 mb-4">
+  <div class="col-md-4"><input name="title" class="form-control form-control-sm" placeholder="Session title" required></div>
+  <div class="col-md-2"><input name="track" class="form-control form-control-sm" placeholder="Track"></div>
+  <div class="col-md-2"><input name="room" class="form-control form-control-sm" placeholder="Room"></div>
+  <div class="col-md-2"><input name="start_dt" type="datetime-local" class="form-control form-control-sm"></div>
+  <div class="col-md-1"><input name="duration_min" type="number" class="form-control form-control-sm" placeholder="Mins"></div>
+  <div class="col-12"><button class="btn btn-sm em-btn">Add session</button></div>
+</form>
+{% endif %}
+
+<h2 class="h5 mt-4">Speakers</h2>
+<ul class="list-group shadow-sm mb-3">
+  {% for sp in speakers %}
+  <li class="list-group-item"><strong>{{ sp['name'] }}</strong> {{ sp['bio'] or '' }} <span class="text-muted small">{{ sp['contact_email'] }}</span></li>
+  {% else %}
+  <li class="list-group-item text-muted">No speakers yet.</li>
+  {% endfor %}
+</ul>
+{% if session.get('role') in ['organiser', 'administrator'] %}
+<form method="post" action="{{ url_for('events.add_speaker', event_id=event['id']) }}" class="row g-2">
+  <div class="col-md-3"><input name="name" class="form-control form-control-sm" placeholder="Speaker name" required></div>
+  <div class="col-md-5"><input name="bio" class="form-control form-control-sm" placeholder="Short bio"></div>
+  <div class="col-md-3"><input name="contact_email" type="email" class="form-control form-control-sm" placeholder="Contact email"></div>
+  <div class="col-md-1"><button class="btn btn-sm em-btn">Add</button></div>
+</form>
+{% endif %}
+{% endblock %}

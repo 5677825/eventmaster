@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}EventMaster{% endblock %}</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  {% if session.get('user_id') %}
+  <nav class="navbar navbar-expand-lg navbar-dark em-navbar">
+    <div class="container-fluid">
+      <a class="navbar-brand fw-bold" href="{{ url_for('events.dashboard') }}">EventMaster</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="nav">
+        <ul class="navbar-nav me-auto">
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('events.dashboard') }}">Dashboard</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('events.list_events') }}">Events</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('registrations.attendee_list') }}">Registrations</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('events.speakers') }}">Speakers</a></li>
+          {% if session.get('role') in ['coordinator', 'administrator'] %}
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('registrations.checkin_queue') }}">Check-in</a></li>
+          {% endif %}
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('reports.reports') }}">Reports</a></li>
+          {% if session.get('role') == 'administrator' %}
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('auth.users') }}">Settings</a></li>
+          {% endif %}
+        </ul>
+        <span class="navbar-text text-light me-3">{{ session.get('name') }} ({{ session.get('role') }})</span>
+        <a class="btn btn-sm btn-outline-light" href="{{ url_for('auth.logout') }}">Log out</a>
+      </div>
+    </div>
+  </nav>
+  {% endif %}
+
+  <div class="container-fluid">
+    <div class="row">
+      {% if session.get('user_id') %}
+      {% set ep = request.endpoint or '' %}
+      <aside class="col-12 col-md-2 em-sidebar py-3">
+        {% if ep.startswith('events.') and ep != 'events.dashboard' %}
+          <div class="em-side-head">Events</div>
+          <a class="em-side-link {{ 'active' if ep == 'events.new_event' }}" href="{{ url_for('events.new_event') }}">Create new</a>
+          <a class="em-side-link {{ 'active' if ep == 'events.list_events' }}" href="{{ url_for('events.list_events') }}">My events</a>
+          <span class="em-side-link text-muted">Draft events</span>
+        {% elif ep == 'auth.users' %}
+          <div class="em-side-head">Settings</div>
+          <a class="em-side-link active" href="{{ url_for('auth.users') }}">Users &amp; permissions</a>
+          <span class="em-side-link text-muted">Platform config</span>
+          <span class="em-side-link text-muted">Integrations</span>
+        {% else %}
+          <div class="em-side-head">Overview</div>
+          <a class="em-side-link {{ 'active' if ep == 'events.dashboard' }}" href="{{ url_for('events.dashboard') }}">Dashboard</a>
+          <a class="em-side-link" href="{{ url_for('events.list_events') }}">My events</a>
+          <span class="em-side-link text-muted">Upcoming</span>
+        {% endif %}
+      </aside>
+      <main class="col-12 col-md-10 py-4">
+      {% else %}
+      <main class="col-12 py-4">
+      {% endif %}
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% for category, message in messages %}
+            <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+              {{ message }}
+              <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+          {% endfor %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

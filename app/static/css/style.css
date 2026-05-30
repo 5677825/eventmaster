@@ -1,0 +1,19 @@
+/* EventMaster styles */
+:root { --em-green: #004225; }
+.em-navbar { background-color: var(--em-green); }
+.em-green { color: var(--em-green); }
+.em-btn { background-color: var(--em-green); color: #fff; }
+.em-btn:hover { background-color: #00301b; color: #fff; }
+body { background-color: #f6f7f6; }
+.card { border: none; }
+code { color: var(--em-green); }
+
+/* Left sidebar */
+.em-sidebar { background: #f4f7f5; }
+@media (min-width: 768px) {
+  .em-sidebar { border-right: 1px solid #e0e6e2; min-height: calc(100vh - 56px); }
+}
+.em-side-head { font-size: .75rem; text-transform: uppercase; letter-spacing: .04em; color: #6c757d; margin-bottom: .5rem; }
+.em-side-link { display: block; padding: .35rem .5rem; border-radius: .25rem; color: #21372b; text-decoration: none; font-size: .9rem; }
+.em-side-link:hover { background: #e5ece7; }
+.em-side-link.active { background: var(--em-green); color: #fff; }
