@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}Check-in queue - EventMaster{% endblock %}
+{% block content %}
+<h1 class="h4 mb-3">Check-in queue</h1>
+<table class="table bg-white shadow-sm">
+  <thead><tr><th>Ref</th><th>Attendee</th><th>Event</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+    {% for r in registrations %}
+    <tr class="{{ 'table-success' if r['checked_in'] else '' }}">
+      <td><code>{{ r['booking_ref'] }}</code></td>
+      <td>{{ r['attendee_name'] }}</td>
+      <td>{{ r['event_name'] }}</td>
+      <td>{{ 'Checked in' if r['checked_in'] else 'Waiting' }}</td>
+      <td>
+        {% if not r['checked_in'] %}
+        <form method="post" action="{{ url_for('registrations.do_checkin', reg_id=r['id']) }}">
+          <button class="btn btn-sm em-btn">Check in</button>
+        </form>
+        {% endif %}
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="5" class="text-muted">Nobody to check in.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

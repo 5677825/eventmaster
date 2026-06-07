@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block title %}Register attendee - EventMaster{% endblock %}
+{% block content %}
+<h1 class="h4 mb-3">Register attendee for {{ event['name'] }}</h1>
+<form method="post" class="card shadow-sm">
+  <div class="card-body">
+    <div class="row">
+      <div class="col-md-6 mb-3">
+        <label class="form-label">Attendee name *</label>
+        <input name="name" class="form-control" required>
+      </div>
+      <div class="col-md-6 mb-3">
+        <label class="form-label">Email *</label>
+        <input name="email" type="email" class="form-control" required>
+      </div>
+    </div>
+    <div class="mb-3">
+      <label class="form-label">Ticket type *</label>
+      <select name="ticket_type_id" class="form-select" required>
+        <option value="">Choose...</option>
+        {% for t in tickets %}
+        <option value="{{ t['id'] }}">{{ t['name'] }} - GBP {{ '%.2f' % t['price'] }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="row">
+      <div class="col-md-6 mb-3">
+        <label class="form-label">Dietary requirements</label>
+        <input name="dietary" class="form-control">
+      </div>
+      <div class="col-md-6 mb-3">
+        <label class="form-label">Special requests</label>
+        <input name="special_requests" class="form-control">
+      </div>
+    </div>
+    <button class="btn em-btn" type="submit">Register and take payment</button>
+  </div>
+</form>
+{% endblock %}
