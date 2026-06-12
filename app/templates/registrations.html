@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block title %}Registrations - EventMaster{% endblock %}
+{% block content %}
+<h1 class="h4 mb-3">Registrations</h1>
+<table class="table table-hover bg-white shadow-sm">
+  <thead><tr><th>Ref</th><th>Attendee</th><th>Event</th><th>Ticket</th><th>Paid</th><th>Status</th><th>Checked in</th></tr></thead>
+  <tbody>
+    {% for r in registrations %}
+    <tr>
+      <td><code>{{ r['booking_ref'] }}</code></td>
+      <td>{{ r['attendee_name'] }}<div class="small text-muted">{{ r['email'] }}</div></td>
+      <td>{{ r['event_name'] }}</td>
+      <td>{{ r['ticket_name'] }}</td>
+      <td>GBP {{ '%.2f' % r['amount'] }}</td>
+      <td><span class="badge text-bg-{{ 'success' if r['payment_status'] == 'paid' else 'warning' }}">{{ r['payment_status'] }}</span></td>
+      <td>{{ 'Yes' if r['checked_in'] else 'No' }}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="7" class="text-muted">No registrations yet.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}
