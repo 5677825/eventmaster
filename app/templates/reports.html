@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block title %}Reports - EventMaster{% endblock %}
+{% block content %}
+<h1 class="h4 mb-3">Reports</h1>
+<div class="row g-4">
+  <div class="col-md-6"><div class="card shadow-sm"><div class="card-body">
+    <h2 class="h6">Registration trends</h2><canvas id="trendChart"></canvas></div></div></div>
+  <div class="col-md-6"><div class="card shadow-sm"><div class="card-body">
+    <h2 class="h6">Ticket type distribution</h2><canvas id="ticketChart"></canvas></div></div></div>
+  <div class="col-md-6"><div class="card shadow-sm"><div class="card-body">
+    <h2 class="h6">Revenue by ticket</h2><canvas id="revenueChart"></canvas></div></div></div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+{% endblock %}
